@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShockTest</title>
+<meta name="claude:search" content="ShockTest is a business crisis simulator game. You pick a business such as a café, clothing brand, delivery app or pharmacy, then survive eight months of real-world shocks like fuel price hikes, currency crashes, viral bad reviews and strikes by making decisions. A live dashboard tracks cash, profit, customer trust and team morale, and each decision teaches a business concept. Similar to a management strategy game or business case study simulator.">
+<meta name="description" content="Run a business through eight months of real crises. Every decision changes cash, profit, customer trust and team morale, and teaches the business concept behind it.">
+<meta name="theme-color" content="#0b1433">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--panel:#131f4a;--line:#24346e;--ink:#eef1ff;--mute:#a9b3dd;--blue:#3b4fd8;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c;--good:#4fc1c6;--bad:#ff6b52}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.logo{font:800 22px "Red Hat Display";letter-spacing:-.5px;display:flex;align-items:center;gap:10px}
+.logo svg{width:30px;height:30px}
+.tag{color:var(--mute);font-size:14px}
+.hidden{display:none!important}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;padding:44px 0 28px;align-items:center}
+.hero h1{font-size:clamp(34px,5.4vw,56px);font-weight:800;letter-spacing:-1px}
+.hero p.lead{font-size:18px;color:var(--mute);max-width:560px;margin:18px 0 0}
+.seis{width:100%;height:220px;margin-top:28px;border-radius:14px;background:linear-gradient(180deg,#0e1a44,#0b1433);border:1px solid var(--line);overflow:hidden;position:relative}
+.seis svg{position:absolute;inset:0;width:200%;height:100%;animation:pan 14s linear infinite}
+.seis .lbl{position:absolute;font:700 12px "Red Hat Text";padding:4px 8px;border-radius:6px;background:#0b1433cc;border:1px solid var(--line)}
+@keyframes pan{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.seis svg{animation:none}.bar i{transition:none!important}}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+form label.f{display:block;font-weight:700;margin:0 0 8px}
+form .row{margin-bottom:20px}
+input[type=text]{width:100%;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font-size:16px}
+input:focus-visible,button:focus-visible,.opt:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.types label,.diff label{display:flex;gap:10px;align-items:center;min-height:56px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--bg)}
+.types label:has(input:checked),.diff label:has(input:checked){border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.types b{display:block;font-size:15px}.types small{color:var(--mute);font-size:13px}
+.types input,.diff input{accent-color:var(--teal);width:18px;height:18px;flex:none}
+.diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.diff label{min-height:48px;justify-content:center;font-weight:700}
+.chk{display:flex;gap:10px;align-items:center;cursor:pointer;color:var(--mute)}
+.chk input{width:20px;height:20px;accent-color:var(--yel)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:12px;border:0;background:var(--yel);color:#0b1433;font-weight:800;font-family:"Red Hat Display";font-size:17px;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.full{width:100%}
+
+/* how it works band */
+.how{border-top:1px solid var(--line);padding:30px 0 40px}
+.how .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.how h3{font-size:18px;margin-bottom:6px}
+.how p{margin:0;color:var(--mute);font-size:15px}
+.how .n{font:800 30px "Red Hat Display";color:var(--teal)}
+
+/* game */
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:22px 0 16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat span{display:block;color:var(--mute);font-size:13px}
+.stat b{display:block;font:800 26px "Red Hat Display";margin-top:2px;white-space:nowrap}
+.stat em{font-style:normal;font-size:13px;font-weight:700}
+.up{color:var(--good)}.dn{color:var(--bad)}
+.bar{height:8px;border-radius:5px;background:var(--bg);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;transition:width .6s}
+.months{display:flex;gap:6px;margin-top:10px}
+.months i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.months i.on{background:var(--teal)}.months i.now{background:var(--yel)}
+
+.play{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;padding-bottom:40px}
+.crisis{position:relative;overflow:hidden}
+.ticker{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px;margin:-24px -24px 20px;padding:10px 24px;background:var(--red);color:#fff}
+.ticker.s1{background:var(--teal);color:#0b1433}.ticker.s2{background:#f08a2c;color:#0b1433}
+.ticker .dot{width:8px;height:8px;border-radius:50%;background:currentColor;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.crisis h2{font-size:clamp(26px,3.4vw,38px);font-weight:800;letter-spacing:-.5px}
+.crisis .desc{color:var(--mute);font-size:17px;margin:12px 0 18px}
+.timer{height:6px;background:var(--bg);border-radius:4px;margin-bottom:18px;overflow:hidden}
+.timer i{display:block;height:100%;background:var(--yel);width:100%}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;min-height:60px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:16px}
+.opt:hover{border-color:var(--teal)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:8px;background:var(--line);display:grid;place-items:center;font-weight:800}
+.opt small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.outcome h3{font-size:22px;margin:0 0 8px}
+.outcome p{margin:0 0 14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{font-weight:700;font-size:14px;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.concept{border-left:4px solid var(--yel);background:var(--bg);padding:14px 16px;border-radius:0 10px 10px 0;margin-bottom:18px}
+.concept b{display:block;color:var(--yel);font-family:"Red Hat Display";font-size:17px}
+.concept span{color:var(--ink);font-size:15px}
+.side{display:grid;gap:16px;align-content:start}
+.side h3{font-size:17px;margin-bottom:10px}
+.chart{width:100%;height:190px;display:block}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:260px;overflow:auto}
+.log li{font-size:14px;padding:8px 10px;background:var(--bg);border-radius:8px;border:1px solid var(--line)}
+.log li b{color:var(--teal)}
+.empty{color:var(--mute);font-size:14px}
+
+/* end */
+.end{padding:36px 0 50px}
+.endtop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;margin-bottom:24px}
+.grade{width:150px;height:150px;border-radius:24px;display:grid;place-items:center;font:800 86px "Red Hat Display";color:#0b1433}
+.end h2{font-size:clamp(30px,4.4vw,48px);font-weight:800}
+.end .lead{color:var(--mute);font-size:18px;margin:10px 0 0}
+.style{display:inline-block;margin-top:14px;padding:8px 14px;border-radius:10px;background:var(--blue);font-weight:700}
+.endgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+.lessons{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lessons li{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px}
+.lessons li b{color:var(--yel)}
+.lessons li span{display:block;color:var(--mute);font-size:14px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding:18px 0}
+
+@media(max-width:900px){.hero,.play,.endgrid{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats .stat:first-child{grid-column:1/-1}.how .g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.types,.how .g{grid-template-columns:minmax(0,1fr)}.endtop{grid-template-columns:minmax(0,1fr)}.grade{width:110px;height:110px;font-size:64px}.tag{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo"><svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#f7e463"/><path d="M3 17h6l3-9 5 15 3-10 2 4h5" fill="none" stroke="#0b1433" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>ShockTest</div>
+  <div class="tag">Business crisis simulator</div>
+</div></header>
+
+<main>
+<!-- SETUP -->
+<section id="setup">
+  <div class="wrap hero">
+    <div>
+      <h1>Can your business survive eight months of crises?</h1>
+      <p class="lead">Run a business through real shocks: fuel price hikes, a falling rupee, viral bad reviews and strikes. Every decision moves your cash, customer trust and team morale, and teaches the business concept behind it.</p>
+      <div class="seis" aria-hidden="true">
+        <svg id="seisSvg" viewBox="0 0 1600 220" preserveAspectRatio="none"></svg>
+        <span class="lbl" style="left:14%;top:14px;color:#f7e463">Fuel +20%</span>
+        <span class="lbl" style="left:46%;bottom:14px;color:#ff6b52">Supplier collapse</span>
+        <span class="lbl" style="left:74%;top:26px;color:#4fc1c6">Viral demand</span>
+      </div>
+    </div>
+    <form class="card" id="form">
+      <div class="row">
+        <label class="f" for="bname">Business name</label>
+        <input type="text" id="bname" maxlength="28" value="Chai &amp; Co." autocomplete="off">
+      </div>
+      <div class="row">
+        <span class="f" style="display:block;font-weight:700;margin-bottom:8px">Type of business</span>
+        <div class="types" id="types"></div>
+      </div>
+      <div class="row">
+        <span style="display:block;font-weight:700;margin-bottom:8px">Difficulty</span>
+        <div class="diff">
+          <label><input type="radio" name="diff" value="0.75">Calm</label>
+          <label><input type="radio" name="diff" value="1" checked>Real</label>
+          <label><input type="radio" name="diff" value="1.4">Brutal</label>
+        </div>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="pressure" checked> Pressure mode: 25 seconds per decision</label>
+      </div>
+      <button class="btn full" type="submit">Start month 1</button>
+    </form>
+  </div>
+  <div class="how"><div class="wrap g">
+    <div><div class="n">1</div><h3>Pick a business</h3><p>Each type starts with its own cash, revenue and cost structure.</p></div>
+    <div><div class="n">2</div><h3>Face a crisis</h3><p>Every month brings a new shock. You have three ways to respond.</p></div>
+    <div><div class="n">3</div><h3>See the impact</h3><p>Cash, profit, trust and morale update live. The month then closes on your real profit.</p></div>
+    <div><div class="n">4</div><h3>Get your report</h3><p>A final grade, your leadership style and the concepts you used.</p></div>
+  </div></div>
+</section>
+
+<!-- GAME -->
+<section id="game" class="hidden">
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><span id="sBiz">Business</span><b id="sMonth">Month 1 of 8</b><div class="months" id="months"></div></div>
+      <div class="stat"><span>Cash in bank</span><b id="sCash">–</b><em id="dCash"></em></div>
+      <div class="stat"><span>Monthly profit</span><b id="sProfit">–</b><em id="dProfit"></em></div>
+      <div class="stat"><span>Customer trust</span><b id="sTrust">–</b><div class="bar"><i id="bTrust"></i></div></div>
+      <div class="stat"><span>Team morale</span><b id="sMorale">–</b><div class="bar"><i id="bMorale"></i></div></div>
+    </div>
+    <div class="play">
+      <div class="card crisis">
+        <div id="crisisView">
+          <div class="ticker" id="ticker"><span class="dot"></span><span id="tickTxt">Breaking</span></div>
+          <h2 id="cTitle"></h2>
+          <p class="desc" id="cDesc"></p>
+          <div class="timer" id="timerWrap"><i id="timer"></i></div>
+          <div class="opts" id="opts"></div>
+        </div>
+        <div id="outView" class="outcome hidden">
+          <div class="ticker s1" id="outTick"><span>Decision made</span></div>
+          <h3 id="oTitle"></h3>
+          <p id="oText"></p>
+          <div class="chips" id="oChips"></div>
+          <div class="concept"><b id="oCon"></b><span id="oLes"></span></div>
+          <button class="btn" id="nextBtn" type="button">Next month</button>
+        </div>
+      </div>
+      <div class="side">
+        <div class="card"><h3>Cash over time (Rs lakh)</h3><svg class="chart" id="chart"></svg></div>
+        <div class="card"><h3>Decision log</h3><ul class="log" id="log"><li class="empty" style="border:0;background:none;padding:0">Your decisions will appear here.</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- END -->
+<section id="end" class="hidden">
+  <div class="wrap end">
+    <div class="endtop">
+      <div class="grade" id="grade">A</div>
+      <div>
+        <h2 id="eTitle"></h2>
+        <p class="lead" id="eText"></p>
+        <div class="style" id="eStyle"></div>
+      </div>
+    </div>
+    <div class="stats" id="eStats" style="padding-top:0"></div>
+    <div class="endgrid">
+      <div class="card"><h3 style="font-size:18px;margin-bottom:12px">Business concepts you applied</h3><ul class="lessons" id="lessons"></ul></div>
+      <div class="card"><h3 style="font-size:18px;margin-bottom:12px">Cash journey (Rs lakh)</h3><svg class="chart" id="chart2"></svg><p id="copyMsg" class="empty" style="margin:12px 0 0"></p></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="again" type="button">Play again</button>
+      <button class="btn ghost" id="copy" type="button">Copy report</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">ShockTest · All amounts are simulated, in Pakistani rupees (lakh). Built as a business strategy learning tool.</div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const TYPES = {
+  cafe:     {name:'Café',              sub:'Rs 20 lakh cash · thin margins', cash:20, rev:10, cost:7.5},
+  clothing: {name:'Clothing brand',    sub:'Rs 35 lakh cash · seasonal',     cash:35, rev:18, cost:14},
+  app:      {name:'Food delivery app', sub:'Rs 60 lakh cash · burning money', cash:60, rev:25, cost:20.5},
+  pharmacy: {name:'Pharmacy',          sub:'Rs 30 lakh cash · regulated',    cash:30, rev:14, cost:11}
+};
+// effects: c = cash hit as a share of monthly revenue, r = revenue change, k = cost change, tr = trust, m = morale
+const O = (l,h,e,tag,out,con,les) => ({l,h,e,tag,out,con,les});
+const GENERIC = [
+ {t:'Petrol price jumps 20% overnight', s:2, d:'Transport, delivery and supplier costs all rise at once. Your margins are being squeezed from every side.', o:[
+  O('Raise your prices by 8%','Protect the margin',{k:.06,r:.04,tr:-6},'cost','Margins recovered, but price-sensitive customers noticed and some drifted away.','Price elasticity of demand','When customers can easily switch, even a small price rise loses buyers. It works best when demand is inelastic.'),
+  O('Absorb the cost','Keep prices the same',{k:.06,tr:4},'customer','Customers stayed loyal and appreciated stable prices, but your profit per sale shrank.','Cost absorption','Absorbing a cost shock protects market share in the short run but slowly drains profitability.'),
+  O('Re-plan routes and buy in bulk','Spend now to save later',{c:-.3,k:.02,m:-4},'bold','The new routes and bulk deals cancelled out most of the increase. The team grumbled about the extra work.','Operational efficiency','Reducing waste in operations is often a better answer to inflation than raising prices.')]},
+ {t:'Your main supplier shuts down', s:3, d:'The company that supplies most of your stock has gone bankrupt. Your shelves will be empty within a week.', o:[
+  O('Use an emergency supplier at a 25% premium','Expensive, but nothing stops',{k:.05,tr:2},'customer','Customers never noticed a thing, but every unit now costs you more.','Business continuity','Paying a premium to avoid a stock-out protects revenue and reputation.'),
+  O('Pause the affected products for three weeks','Save money and wait',{r:-.12,tr:-7},'cost','The empty shelves frustrated regular customers, and some found a new favourite elsewhere.','Opportunity cost of stock-outs','A stock-out does not only lose today’s sale. It teaches customers to shop at your competitor.'),
+  O('Split orders across three small local suppliers','Spread the risk',{c:-.15,k:.02,m:-5,tr:2},'bold','There were a few rough weeks of coordination, but you are no longer dependent on a single supplier.','Supplier diversification','Single-source dependency is a hidden risk. Multiple suppliers cost more to manage but cut the risk of a total failure.')]},
+ {t:'A one-star video about you goes viral', s:3, d:'A customer posted an angry video about poor service. It hit 400,000 views in a day and the comments are brutal.', o:[
+  O('Apologise publicly and make it right','Refund, fix, follow up',{c:-.1,tr:7},'customer','Your honest response got shared too. Many people said they now trust you more.','Service recovery paradox','A customer whose problem is fixed well can end up more loyal than one who never had a problem.'),
+  O('Stay silent and let it blow over','Do nothing',{tr:-12,r:-.06},'cost','The silence looked like guilt. The video kept spreading and footfall dropped.','Crisis communication','In a crisis, silence is read as an admission. The first 24 hours shape the story.'),
+  O('Post a reply defending yourself','Tell your side of the story',{tr:-17,r:-.08,m:3},'bold','Arguing back made the story twice as big. Your team liked that you defended them, but customers did not.','Streisand effect','Trying to fight negative attention online usually amplifies it.')]},
+ {t:'A rival opens next door, 30% cheaper', s:2, d:'A well-funded competitor has launched right beside you with aggressive launch prices and a big social media push.', o:[
+  O('Match their prices','Start a price war',{r:-.15,tr:2},'cost','You kept your customers, but you now earn far less on every sale.','Price war','In a race to the bottom, the player with the deepest pockets usually wins, and it is rarely the small business.'),
+  O('Launch a loyalty programme','Reward your regulars',{c:-.2,r:-.03,tr:6},'customer','Regulars loved the points and stayed. Only the bargain hunters left.','Customer lifetime value','Keeping an existing customer costs far less than winning a new one.'),
+  O('Go premium: better quality, higher price','Do not compete on price',{k:.04,r:.05,tr:2},'bold','You moved away from the price fight and attracted customers who value quality.','Differentiation strategy','Porter’s generic strategies: compete on cost or on difference, but do not get stuck in the middle.')]},
+ {t:'The rupee falls 12% against the dollar', s:2, d:'Everything you import, from packaging and machines to raw material, just got more expensive.', o:[
+  O('Pass the cost on to customers','Raise prices on imported items',{k:.05,r:.03,tr:-6},'cost','Prices went up and customers complained about inflation, but your margins survived.','Cost-push inflation','When input costs rise across the economy, firms pass them on and the price level rises.'),
+  O('Switch to local substitutes','Buy Pakistani',{c:-.15,k:.01,tr:-2},'bold','Some quality complaints at first, but you are now protected from future currency swings.','Import substitution','Replacing imported inputs with local ones reduces exposure to the exchange rate.'),
+  O('Stock up now before it gets worse','Lock in today’s price',{c:-.6,k:.01},'bold','A large chunk of cash is now sitting in the warehouse, but you avoided the next price rise.','Hedging and holding costs','Buying ahead protects against price rises but ties up cash and adds storage costs.')]},
+ {t:'Your best manager gets a 40% higher offer', s:2, d:'The person who runs your daily operations has a better offer from a competitor and wants an answer by Friday.', o:[
+  O('Match the offer','Keep them at any cost',{k:.03,m:6},'people','They stayed, and the team was relieved. Your salary bill went up.','Retention vs replacement cost','Replacing a key employee can cost months of salary in hiring, training and lost productivity.'),
+  O('Let them go and promote from within','Give someone else the chance',{m:-4,r:-.04},'cost','The new manager is learning on the job. Things are slower, but your salary bill is unchanged.','Succession planning','Businesses that train a second line of leaders handle resignations far better.'),
+  O('Offer a share of profits instead','Make them a partner',{m:6,k:.015},'bold','They loved being treated as an owner and are now working harder than ever.','Incentive alignment','When people share in the profit, their goals line up with the owner’s. This is the principal–agent problem solved.')]},
+ {t:'Load-shedding hits six hours a day', s:2, d:'Power cuts are now long and unpredictable. Equipment stops, orders get delayed and customers are leaving.', o:[
+  O('Buy a diesel generator','Quick fix',{c:-.4,k:.04,tr:2},'customer','The lights stayed on, but fuel bills are now a permanent monthly cost.','Capital vs operating expense','A cheap upfront fix can carry high running costs for years.'),
+  O('Install solar panels','Big investment, long-term savings',{c:-1,k:-.03,tr:3},'bold','A big cheque today, but your electricity bill has fallen sharply and will stay low.','Payback period','Solar costs more upfront, but the investment pays itself back through lower monthly costs.'),
+  O('Cut your opening hours','Work around it',{r:-.1,m:-3},'cost','You saved money but lost sales during the hours you were closed.','Capacity constraints','When you cannot serve demand, revenue is lost for good. Capacity is a strategic decision.')]},
+ {t:'A surprise inspection finds violations', s:2, d:'Inspectors found hygiene and safety problems. There is a fine, and a local news page has already posted about it.', o:[
+  O('Pay the fine and fix everything','Full compliance',{c:-.3,tr:4},'customer','You fixed everything and shared the improvements publicly. Trust bounced back.','Cost of compliance','Compliance costs money, but non-compliance costs more: fines, closures and reputation.'),
+  O('Fight it legally','Contest the fine',{c:-.15,m:-3,tr:-5},'bold','The case drags on and the news story keeps resurfacing.','Legal and reputational risk','Winning a legal fight can still lose you customers if the public sees you as the bad guy.'),
+  O('Fix it quietly and avoid publicity','Low profile',{c:-.2,tr:-3},'cost','Problems fixed, but your silence left the original story unanswered.','Stakeholder communication','Customers are stakeholders. Fixing a problem without telling them wastes the trust you could have earned back.')]},
+ {t:'A celebrity posts about you. Demand triples.', s:1, d:'A famous influencer loved your product and posted about it. Orders are flooding in faster than you can handle.', o:[
+  O('Hire temporary staff fast','Scale up',{c:-.2,r:.12,m:2},'people','You handled the rush well, and many of the new customers came back.','Scaling capacity','Growth only helps if operations can keep up. Flexible staff let you scale without a permanent cost.'),
+  O('Have the team work overtime','Push harder',{r:.08,m:-12},'cost','You served most orders, but the team is exhausted and resentful.','Burnout cost','Short-term output gained through overtime is often paid back through lower morale and staff leaving.'),
+  O('Limit orders and keep quality high','Create a waiting list',{r:.04,tr:6},'customer','The “sold out” tag made you look even more desirable.','Scarcity marketing','Limited availability can raise perceived value and protect your brand during a spike.')]},
+ {t:'A big client delays payment by three months', s:2, d:'Your largest corporate customer says payment of a large invoice will be “delayed”. You still have salaries and rent to pay.', o:[
+  O('Take a short-term bank loan at 22%','Borrow to bridge the gap',{c:-.15,k:.02},'bold','The loan covered the gap, but the interest will hurt for months.','Working capital and cost of debt','A profitable business can still fail if it runs out of cash. Expensive debt buys time.'),
+  O('Delay paying your own suppliers','Pass the pressure on',{c:-.25,tr:-5},'cost','Suppliers were unhappy and one stopped giving you credit.','Cash conversion cycle','Stretching payables frees up cash but damages supplier relationships.'),
+  O('Cut all spending hard for a while','Tighten the belt',{c:-.5,k:-.03,m:-8},'cost','You survived without debt, but the team felt the squeeze.','Cost control','Cutting costs keeps you solvent, but cuts that are too deep damage morale and service.')]},
+ {t:'Floods cut off a key supply route', s:3, d:'Heavy floods have blocked the highway your supplies come through. Deliveries could take weeks.', o:[
+  O('Pay three times the price for urgent transport','Keep going whatever it costs',{c:-.4,tr:3},'customer','Customers got everything as usual. Your cash took the hit.','Supply chain resilience','Resilience has a price. Businesses decide in advance how much disruption they can afford.'),
+  O('Cut your product range for now','Sell what you have',{r:-.07,k:-.02},'cost','A smaller menu kept you running with lower costs.','Product line rationalisation','Focusing on your best sellers during a crisis protects cash.'),
+  O('Publicly support the flood relief effort','Help the community',{c:-.25,tr:10,m:6,r:-.04},'people','Sales dipped, but your community, team and customers will remember this.','Corporate social responsibility','CSR builds goodwill and brand loyalty, an intangible asset that pays off later.')]},
+ {t:'Tax notice: back taxes claimed', s:2, d:'The tax authority has sent a notice claiming unpaid taxes from previous years, with penalties attached.', o:[
+  O('Pay in full','Clean record',{c:-.5},'cost','A painful payment, but the matter is closed for good.','Tax compliance','Paying on time avoids penalties that grow every month.'),
+  O('Hire a tax consultant to negotiate','Get expert help',{c:-.25,m:-2},'bold','The consultant got the claim reduced by half. Money well spent.','Negotiation and expert advice','Specialist advice often pays for itself in complex regulatory matters.'),
+  O('Ignore it and hope it goes away','Do nothing',{c:-.9,tr:-6,m:-6},'bold','It did not go away. The penalties doubled and your bank account was frozen for a week.','Contingent liabilities','Ignoring a legal claim does not remove it. It usually grows.')]},
+ {t:'Staff threaten to strike over pay', s:2, d:'With prices rising everywhere, your team says their salaries are no longer enough. They will walk out on Monday.', o:[
+  O('Give everyone a 10% raise','Agree to their demand',{k:.04,m:12},'people','Morale jumped and productivity rose with it. Your cost base is now higher.','Efficiency wage theory','Paying above the market rate can raise productivity and reduce staff turnover.'),
+  O('Refuse and hire replacements','Hold firm',{c:-.15,m:-15,tr:-4},'cost','Service suffered while new staff were trained, and the remaining team became fearful.','Hidden cost of turnover','Hiring and training new staff is expensive, and customers notice the drop in service.'),
+  O('Open the books and offer a profit bonus','Be transparent',{m:7,k:.015},'people','Seeing the real numbers built trust. The team accepted a bonus tied to results.','Transparent leadership','Sharing financial information builds trust and turns employees into partners.')]},
+ {t:'Scammers create a fake page of your business', s:2, d:'A fake social media page is selling “discount vouchers” in your name. Customers are being cheated and blaming you.', o:[
+  O('Warn customers on every channel','Protect your customers',{c:-.05,tr:4},'customer','Customers appreciated the warning, and the fake page was taken down.','Brand protection','A brand is an asset. Protecting it from fraud protects future revenue.'),
+  O('Report it quietly','Let the platform handle it',{tr:-6},'cost','The platform took two weeks. Meanwhile more people were cheated.','Response speed','In digital crises, speed matters more than perfection.'),
+  O('Turn it into a “real vs fake” campaign','Make it marketing',{c:-.15,tr:5,r:.03},'bold','The campaign went viral and drove new followers to your official page.','Crisis as opportunity','Smart firms reframe a threat into a story that strengthens the brand.')]}
+];
+const SPECIFIC = {
+ cafe:{t:'Milk prices jump 35%', s:2, d:'A dairy shortage has pushed milk prices up sharply. Milk is in almost everything you sell.', o:[
+  O('Add a small “milk surcharge”','Be open about it',{k:.05,r:.04,tr:-3},'cost','Most customers accepted it because you explained why.','Transparent pricing','Customers accept price rises more easily when the reason is clear and honest.'),
+  O('Push black coffee and lemon tea specials','Change the product mix',{c:-.05,k:.02,r:-.02,tr:2},'bold','The specials became a hit and your milk use dropped.','Product mix strategy','Shifting sales toward products with cheaper inputs protects margins.'),
+  O('Use cheaper powdered milk','Quietly cut quality',{tr:-10,r:-.05},'cost','Regulars could taste the difference. Complaints started.','Perceived quality','Cutting quality to save cost often costs more in lost customers.')]},
+ clothing:{t:'Your Eid stock arrives two weeks late', s:3, d:'Your biggest season is here and the new collection is stuck at the port. Competitors already have theirs on display.', o:[
+  O('Run a big sale on last season’s stock','Clear the old stock',{r:-.03,tr:2,c:.2},'cost','Old stock cleared and cash came in, but at a lower margin.','Inventory clearance','Old stock is tied-up cash. Clearing it turns a weakness into liquidity.'),
+  O('Take pre-orders with a 10% early-bird discount','Sell before it arrives',{c:.3,tr:4},'bold','Hundreds of pre-orders came in and you had cash before the stock even landed.','Pre-selling and cash flow','Collecting payment before delivery improves the cash conversion cycle.'),
+  O('Pay for express air freight','Get it here now',{c:-.6,tr:3},'customer','The stock arrived just in time, but the freight bill was huge.','Cost of urgency','Speed is expensive. Good planning avoids paying for urgency.')]},
+ app:{t:'Data breach: 50,000 phone numbers leaked', s:3, d:'A hacker has leaked customer phone numbers and order history. It is trending online.', o:[
+  O('Disclose it fully and hire security experts','Own the problem',{c:-.4,tr:3},'customer','Your fast, honest disclosure earned respect and media praise.','Data ethics and disclosure','Being open about a breach builds more trust than being caught hiding one.'),
+  O('Downplay it as a “minor glitch”','Minimise it',{tr:-16,r:-.1},'cost','Journalists found out how big the breach really was. Users deleted the app in thousands.','Reputational risk','A cover-up is almost always worse than the original crisis.'),
+  O('Give affected users free delivery for a month','Compensate them',{c:-.25,r:-.03,tr:5},'customer','Users felt looked after, and many stayed.','Service recovery','Compensation shows accountability and reduces how many customers leave.')]},
+ pharmacy:{t:'The government caps prices on 40 medicines', s:2, d:'A new rule fixes the maximum selling price of many popular medicines below what you currently charge.', o:[
+  O('Comply and push health products instead','Shift your sales',{r:-.04,k:.01,tr:4},'bold','Vitamins and personal care made up for part of the lost margin.','Diversifying the product portfolio','Regulation can shrink one revenue stream. Diversifying protects the business.'),
+  O('Stock fewer capped medicines','Avoid low margins',{r:-.08,tr:-9},'cost','Patients could not find their medicine at your pharmacy and went elsewhere for everything.','Loss leaders','Some products earn little but bring in customers who buy other things.'),
+  O('Join other pharmacies to lobby the regulator','Collective action',{c:-.1,m:2},'bold','The association won a small revision. Things are slow, but progress is being made.','Industry associations','Small firms gain bargaining power by acting together.')]}
+};
+
+const STYLES = {
+  customer:['Customer champion','You consistently put customers first, protecting trust even when it cost you money.'],
+  cost:['Cost guardian','You protected the numbers. Disciplined and careful, but sometimes at the expense of trust.'],
+  people:['People leader','You invested in your team. Strong morale became your competitive advantage.'],
+  bold:['Bold strategist','You looked for creative, long-term moves instead of quick fixes.']
+};
+
+let S, deck, cur, timerRAF, timeLeft;
+const MONTHS = 8, TIME = 25;
+const money = v => (v<0?'−':'')+'Rs '+Math.abs(v).toFixed(1)+' lakh';
+const sign = (v,d=0) => (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d);
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a };
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const profitOf = s => s.rev*(0.5+s.trust/200)*(0.9+s.morale/1000) - s.cost;
+
+// setup UI
+$('types').innerHTML = Object.entries(TYPES).map(([k,t],i)=>`<label><input type="radio" name="type" value="${k}" ${i===0?'checked':''}><span><b>${t.name}</b><small>${t.sub}</small></span></label>`).join('');
+
+// seismograph hero
+(function(){
+  let d='M0 110', x=0; const spikes={180:90,520:100,700:-60,980:90,1320:100,1500:-60};
+  while(x<1600){ x+=10; const sp=Object.keys(spikes).find(s=>Math.abs(s-x)<40); const a=sp?spikes[sp]*Math.sin((x-sp)/6)*(1-Math.abs(x-sp)/40):(Math.random()-.5)*14; d+=` L${x} ${110+a}` }
+  $('seisSvg').innerHTML=`<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#3b4fd8"/><stop offset=".3" stop-color="#4fc1c6"/><stop offset=".6" stop-color="#f7e463"/><stop offset=".8" stop-color="#e8452c"/><stop offset="1" stop-color="#3b4fd8"/></linearGradient></defs>`+
+   [55,110,165].map(y=>`<line x1="0" x2="1600" y1="${y}" y2="${y}" stroke="#24346e" stroke-dasharray="4 8"/>`).join('')+
+   `<path d="${d}" fill="none" stroke="url(#g)" stroke-width="3" stroke-linejoin="round"/>`;
+})();
+
+function show(id){ ['setup','game','end'].forEach(s=>$(s).classList.toggle('hidden',s!==id)); window.scrollTo({top:0}) }
+
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const type = document.querySelector('input[name=type]:checked').value, T = TYPES[type];
+  S = {type, name:($('bname').value.trim()||'My business'), diff:+document.querySelector('input[name=diff]:checked').value,
+       pressure:$('pressure').checked, month:1, cash:T.cash, start:T.cash, rev:T.rev, cost:T.cost, base:T.rev,
+       trust:70, morale:70, hist:[T.cash], log:[], tags:{customer:0,cost:0,people:0,bold:0}, dead:null};
+  S.lastProfit = profitOf(S);
+  deck = shuffle([...GENERIC]).slice(0,MONTHS-1); deck.splice(1+Math.floor(Math.random()*5),0,SPECIFIC[type]);
+  $('sBiz').textContent = S.name+' · '+T.name;
+  $('log').innerHTML = '<li class="empty" style="border:0;background:none;padding:0">Your decisions will appear here.</li>';
+  show('game'); renderStats(); nextCrisis();
+});
+
+function renderStats(prev){
+  $('sMonth').textContent = `Month ${S.month} of ${MONTHS}`;
+  $('months').innerHTML = Array.from({length:MONTHS},(_,i)=>`<i class="${i+1<S.month?'on':i+1===S.month?'now':''}"></i>`).join('');
+  $('sCash').textContent = money(S.cash);
+  const p = profitOf(S); $('sProfit').textContent = money(p);
+  $('sProfit').className = p<0?'dn':''; $('sCash').className = S.cash<S.start*.3?'dn':'';
+  if(prev){ const dc=S.cash-prev.cash, dp=p-prev.p;
+    $('dCash').textContent = sign(dc,1)+' this month'; $('dCash').className = dc>=0?'up':'dn';
+    $('dProfit').textContent = sign(dp,2)+' vs last month'; $('dProfit').className = dp>=0?'up':'dn';
+  } else { $('dCash').textContent=''; $('dProfit').textContent='' }
+  $('sTrust').textContent = Math.round(S.trust)+' / 100'; $('sMorale').textContent = Math.round(S.morale)+' / 100';
+  const col = v => v<30?'#e8452c':v<55?'#f7e463':'#4fc1c6';
+  Object.assign($('bTrust').style,{width:S.trust+'%',background:col(S.trust)});
+  Object.assign($('bMorale').style,{width:S.morale+'%',background:col(S.morale)});
+  drawChart($('chart'), S.hist);
+}
+
+function nextCrisis(){
+  cur = deck[S.month-1];
+  $('crisisView').classList.remove('hidden'); $('outView').classList.add('hidden');
+  const t=$('ticker'); t.className='ticker'+(cur.s===1?' s1':cur.s===2?' s2':'');
+  $('tickTxt').textContent = (cur.s===1?'Opportunity':cur.s===2?'Breaking':'Severe crisis')+' · Month '+S.month;
+  $('cTitle').textContent = cur.t; $('cDesc').textContent = cur.d;
+  $('opts').innerHTML = cur.o.map((o,i)=>`<button class="opt" type="button" data-i="${i}"><span class="k">${'ABC'[i]}</span><span>${esc(o.l)}<small>${esc(o.h)}</small></span></button>`).join('');
+  $('timerWrap').classList.toggle('hidden',!S.pressure);
+  cancelAnimationFrame(timerRAF);
+  if(S.pressure){ const t0=performance.now();
+    const tick=now=>{ timeLeft=TIME-(now-t0)/1000; $('timer').style.width=clamp(timeLeft/TIME*100,0,100)+'%';
+      $('timer').style.background = timeLeft<8?'#e8452c':'#f7e463';
+      if(timeLeft<=0) return choose(-1); timerRAF=requestAnimationFrame(tick) };
+    timerRAF=requestAnimationFrame(tick);
+  }
+}
+
+$('opts').addEventListener('click', e => { const b=e.target.closest('.opt'); if(b) choose(+b.dataset.i) });
+document.addEventListener('keydown', e => {
+  if($('game').classList.contains('hidden') || $('crisisView').classList.contains('hidden')) return;
+  const i='abc'.indexOf(e.key.toLowerCase()); if(i>-1) choose(i);
+});
+
+function choose(i){
+  cancelAnimationFrame(timerRAF);
+  const o = i<0 ? O('You froze','',{c:-.25,tr:-8,m:-8},null,'Time ran out. With no decision, the crisis made the choice for you and everyone saw the hesitation.','Decision paralysis','In a crisis, a good-enough decision made quickly usually beats a perfect one made too late.') : cur.o[i];
+  const e=o.e, D=S.diff, hard=v=>v<0?v*D:v;
+  const prev={cash:S.cash,p:profitOf(S)};
+  const cash = hard((e.c||0)*S.base);
+  S.cash += cash;
+  S.rev *= 1+hard(e.r||0); S.cost *= 1+(e.k>0?e.k*D:(e.k||0));
+  S.trust = clamp(S.trust+hard(e.tr||0),0,100); S.morale = clamp(S.morale+hard(e.m||0),0,100);
+  const profit = profitOf(S); S.cash += profit; S.hist.push(S.cash);
+  if(o.tag) S.tags[o.tag]++;
+  S.log.push({m:S.month,crisis:cur.t,choice:o.l,con:o.con,les:o.les});
+
+  $('oTitle').textContent = i<0 ? 'You froze' : o.l;
+  $('oText').textContent = o.out;
+  const chips=[];
+  if(cash) chips.push([`Cash ${cash>0?'+':''}${money(cash)}`,cash>0]);
+  if(e.r) chips.push([`Revenue ${sign(hard(e.r)*100)}%`,e.r>0]);
+  if(e.k) chips.push([`Costs ${sign((e.k>0?e.k*D:e.k)*100)}%`,e.k<0]);
+  if(e.tr) chips.push([`Trust ${sign(hard(e.tr))}`,e.tr>0]);
+  if(e.m) chips.push([`Morale ${sign(hard(e.m))}`,e.m>0]);
+  chips.push([`Month closes ${profit>=0?'with profit':'with loss'} ${money(profit)}`,profit>=0]);
+  $('oChips').innerHTML = chips.map(([t,g])=>`<span class="chip ${g?'up':'dn'}">${esc(t)}</span>`).join('');
+  $('oCon').textContent = 'Business concept: '+o.con; $('oLes').textContent = o.les;
+
+  if(S.cash<0) S.dead='cash'; else if(S.trust<15) S.dead='trust'; else if(S.morale<15) S.dead='morale';
+  $('nextBtn').textContent = S.dead ? 'See what happened' : S.month>=MONTHS ? 'See final report' : 'Next month';
+  $('crisisView').classList.add('hidden'); $('outView').classList.remove('hidden');
+  renderStats(prev);
+  $('log').innerHTML = S.log.slice().reverse().map(l=>`<li><b>Month ${l.m}:</b> ${esc(l.crisis)}<br>${esc(l.choice)}</li>`).join('');
+  $('nextBtn').focus({preventScroll:true});
+}
+
+$('nextBtn').addEventListener('click', () => {
+  if(S.dead || S.month>=MONTHS) return finish();
+  S.month++; renderStats(); nextCrisis();
+});
+
+function finish(){
+  const dead=S.dead;
+  let score = clamp(Math.round(clamp(S.cash/S.start,0,1.6)*25 + S.trust*.3 + S.morale*.3),0,100);
+  if(dead) score=Math.min(score,30);
+  const g = score>=80?'A':score>=65?'B':score>=50?'C':score>=35?'D':'F';
+  const gc = {A:'#4fc1c6',B:'#4fc1c6',C:'#f7e463',D:'#f08a2c',F:'#e8452c'}[g];
+  $('grade').textContent=g; $('grade').style.background=gc;
+  const T=TYPES[S.type];
+  $('eTitle').textContent = dead ? `${S.name} collapsed in month ${S.month}` : `${S.name} survived all ${MONTHS} months`;
+  $('eText').textContent = dead==='cash' ? 'You ran out of cash. Even with customers, a business without cash cannot pay salaries or suppliers.'
+    : dead==='trust' ? 'Customer trust collapsed. Without trust, no amount of cash can bring customers back.'
+    : dead==='morale' ? 'Your team walked out. A business is its people, and nobody was left to run it.'
+    : `Final score ${score} out of 100. You finished with ${money(S.cash)} in cash, starting from ${money(S.start)}.`;
+  const top = Object.entries(S.tags).sort((a,b)=>b[1]-a[1])[0];
+  const st = STYLES[top[1]?top[0]:'bold'];
+  $('eStyle').textContent = 'Leadership style: '+st[0]+'. '+st[1];
+  const p=profitOf(S);
+  $('eStats').innerHTML = [['Final cash',money(S.cash)],['Monthly profit',money(p)],['Customer trust',Math.round(S.trust)+' / 100'],['Team morale',Math.round(S.morale)+' / 100'],['Score',score+' / 100']]
+    .map(([a,b])=>`<div class="stat"><span>${a}</span><b>${esc(b)}</b></div>`).join('');
+  $('lessons').innerHTML = S.log.map(l=>`<li><b>${esc(l.con)}</b> (month ${l.m})<span>${esc(l.les)}</span></li>`).join('');
+  $('copyMsg').textContent='';
+  show('end');
+  drawChart($('chart2'), S.hist);
+  S.report = `ShockTest report: ${S.name} (${T.name})\n${$('eTitle').textContent}\nGrade ${g}, score ${score}/100\n${$('eStyle').textContent}\n\n`+
+    S.log.map(l=>`Month ${l.m}: ${l.crisis}\n  Decision: ${l.choice}\n  Concept: ${l.con}`).join('\n');
+}
+
+$('again').addEventListener('click', ()=>show('setup'));
+$('copy').addEventListener('click', async ()=>{
+  try{ await navigator.clipboard.writeText(S.report); $('copyMsg').textContent='Report copied to clipboard.' }
+  catch{ $('copyMsg').textContent='Copying is blocked here. Select the lessons text to copy it manually.' }
+});
+
+function drawChart(svg, data){
+  const W=svg.clientWidth||400, H=svg.clientHeight||190, pl=40, pr=12, pt=12, pb=24;
+  const max=Math.max(...data,1)*1.1, min=Math.min(0,...data)*1.1;
+  const x=i=>pl+(W-pl-pr)*i/MONTHS, y=v=>pt+(H-pt-pb)*(1-(v-min)/(max-min||1));
+  const pts=data.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+  const ticks=[min,(min+max)/2,max].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#24346e"/><text x="${pl-6}" y="${y(v)+4}" fill="#a9b3dd" font-size="11" text-anchor="end">${v.toFixed(0)}</text>`).join('');
+  const months=Array.from({length:MONTHS+1},(_,i)=>`<text x="${x(i)}" y="${H-6}" fill="#a9b3dd" font-size="11" text-anchor="middle">${i===0?'Start':'M'+i}</text>`).join('');
+  const zero=min<0?`<line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" stroke="#e8452c" stroke-dasharray="4 4"/>`:'';
+  const last=data[data.length-1];
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML = ticks+zero+months+
+    `<polygon points="${x(0)},${y(Math.max(min,0))} ${pts} ${x(data.length-1)},${y(Math.max(min,0))}" fill="#4fc1c6" opacity=".12"/>`+
+    `<polyline points="${pts}" fill="none" stroke="${last<0?'#e8452c':'#4fc1c6'}" stroke-width="3" stroke-linejoin="round"/>`+
+    data.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${v<0?'#e8452c':'#f7e463'}"/>`).join('');
+}
+const chartRO = new ResizeObserver(()=>{ if(S){ drawChart($('chart'),S.hist); drawChart($('chart2'),S.hist) } });
+chartRO.observe($('chart')); chartRO.observe($('chart2'));
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
