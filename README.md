@@ -60,3 +60,4 @@ Open `index.html` in any browser.
 | icon.svg, icon-192.png, icon-512.png | App icons |
 | VIVA.md | Viva notes and demo script |
 | MISTAKES.md | What went wrong while building, and how it was fixed |
+| TESTING.md | Verification and reliability test results (700 automated games) |

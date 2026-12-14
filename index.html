@@ -361,7 +361,7 @@ $('form').addEventListener('submit', e => {
   const type = document.querySelector('input[name=type]:checked').value, T = TYPES[type];
   S = {type, name:($('bname').value.trim()||'My business'), diff:+document.querySelector('input[name=diff]:checked').value,
        pressure:$('pressure').checked, month:1, cash:T.cash, start:T.cash, rev:T.rev, cost:T.cost, base:T.rev,
-       trust:70, morale:70, hist:[T.cash], log:[], tags:{customer:0,cost:0,people:0,bold:0}, dead:null};
+       trust:70, morale:70, hist:[T.cash], log:[], tags:{customer:0,cost:0,people:0,bold:0}, offered:{customer:0,cost:0,people:0,bold:0}, dead:null};
   S.lastProfit = profitOf(S);
   deck = shuffle([...GENERIC]).slice(0,MONTHS-1); deck.splice(1+Math.floor(Math.random()*5),0,SPECIFIC[type]);
   $('sBiz').textContent = S.name+' · '+T.name;
@@ -420,6 +420,7 @@ function choose(i){
   S.trust = clamp(S.trust+hard(e.tr||0),0,100); S.morale = clamp(S.morale+hard(e.m||0),0,100);
   const profit = profitOf(S); S.cash += profit; S.hist.push(S.cash);
   if(o.tag) S.tags[o.tag]++;
+  new Set(cur.o.map(x=>x.tag)).forEach(t=>S.offered[t]++);
   S.log.push({m:S.month,crisis:cur.t,choice:o.l,con:o.con,les:o.les});
 
   $('oTitle').textContent = i<0 ? 'You froze' : o.l;
@@ -460,7 +461,9 @@ function finish(){
     : dead==='trust' ? 'Customer trust collapsed. Without trust, no amount of cash can bring customers back.'
     : dead==='morale' ? 'Your team walked out. A business is its people, and nobody was left to run it.'
     : `Final score ${score} out of 100. You finished with ${money(S.cash)} in cash, starting from ${money(S.start)}.`;
-  const top = Object.entries(S.tags).sort((a,b)=>b[1]-a[1])[0];
+  // Style = the approach you chose most often when it was on offer (some styles are offered less often).
+  const rate = t => S.offered[t] ? S.tags[t]/S.offered[t] : 0;
+  const top = Object.keys(S.tags).map(t=>[t,S.tags[t]?rate(t)+S.tags[t]/100:0]).sort((a,b)=>b[1]-a[1])[0];
   const st = STYLES[top[1]?top[0]:'bold'];
   $('eStyle').textContent = 'Leadership style: '+st[0]+'. '+st[1];
   const p=profitOf(S);
